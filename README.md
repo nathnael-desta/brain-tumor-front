@@ -1,85 +1,115 @@
-# 🧠 Brain Disease Detector/Classification Frontend
+# NeuroScopeAI — Neurological MRI Classification Frontend
 
-This is the **frontend React/Next.js app** built with **Next.js**, allowing users to upload Brain MRI images and receive AI-driven predictions for brain tumor types, stroke types, Hemorrhage or not and Parkinson's or not .
+Next.js 15 + TypeScript web interface for uploading brain MRI scans and running multi-condition inference against the [`nathnael-desta/brain-tumor`](https://github.com/nathnael-desta/brain-tumor) FastAPI + PyTorch backend.
 
-## 🚀 Features
+![NeuroScopeAI Dashboard](docs/assets/neuroscope-dashboard.png)
 
-- Drag-and-drop or click to upload MRI scans
-- Real-time analysis results with prediction & confidence
-- User authentication (login/signup) with role-based access
-- Feedback submission system (text + optional image re-upload)
-- Admin dashboard to view feedback and manage users/models
-- Responsive UI using TailwindCSS and shadcn/ui
-- Supports formats: JPG, PNG, WEBP (max size 10MB)
+---
 
-## 📦 Tech Stack
+## Supported Diagnostic Modes
 
-- Next.js
-- TypeScript
-- Supabase (for auth and PostgreSQL DB)
-- Tailwind CSS
-- shadcn/ui
-- Lucide icons
+| Mode (`selectedModel`) | Category | Target Classes |
+| :--- | :--- | :--- |
+| `brain-tumor` | Neurological | `Glioma`, `Meningioma`, `Pituitary Tumor`, `No Tumor` |
+| `stroke` | Vascular | `Bleeding`, `Ischemia`, `Normal` |
+| `parkinson` | Movement Disorders | `Parkinson's`, `Normal` |
+| `hemorrhagic` | Emergency | `Hemorrhagic`, `Normal` |
 
+---
 
-## 🔐 Authentication Setup
+## Architecture & Request Flow
 
-This project uses [Supabase](https://supabase.com/) for authentication and database.
-
-1. Go to [Supabase](https://app.supabase.com/) and create a project.
-2. Enable Email/Password auth in the "Authentication" tab.
-3. Create the following tables in Supabase Database:
-   - `users` (id, email, role)
-   - `feedback` (id, user_id, predicted_class, actual_class, comments, image_url, created_at)
-4. Update your `.env.local` file:
-
-```ini
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```mermaid
+flowchart LR
+    User["Clinician / Researcher"] --> Selector["ModelSelector<br/>(4 Diagnostic Modes)"]
+    User --> Uploader["ImageUploader<br/>(Drag & Drop / File Picker)"]
+    Uploader -->|"POST http://localhost:8000/predict/{model_type}<br/>FormData(file)"| Backend["FastAPI Backend<br/>(nathnael-desta/brain-tumor)"]
+    Backend -->|"{ prediction, confidence }"| Results["AnalysisResults<br/>(Badge + Progress Bar)"]
+    Results --> Feedback["Feedback Controls<br/>(Correct / Incorrect + Training Hook)"]
+    Selector --> Info["DiseaseInfo Tabs<br/>(Description, Symptoms, Treatment)"]
 ```
 
-## 🛠️ Admin Dashboard
+---
 
-Admins can:
-- View feedback submitted by users
-- Filter feedback by class or date
-- View original and re-uploaded images
-- Manage user roles (assign or revoke admin access)
+## Key Features
 
+- **4-Model Switcher ([`components/ModelSelector.tsx`](components/ModelSelector.tsx)):** Switch between Brain Tumor, Stroke, Parkinson's, and Hemorrhagic classifiers with per-model class badges.
+- **Drag-and-Drop MRI Upload ([`components/ImageUploader.tsx`](components/ImageUploader.tsx)):** Accepts image files (`accept="image/*"`, JPG/PNG), renders an inline preview, and supports one-click clearing.
+- **Confidence & Feedback Panel ([`components/AnalysisResults.tsx`](components/AnalysisResults.tsx)):** Displays predicted class, softmax confidence percentage bar, and client-side feedback hooks (`Correct` / `Incorrect` + `Send for Training`).
+- **Clinical Reference Cards ([`components/DiseaseInfo.tsx`](components/DiseaseInfo.tsx)):** Tabbed overview of condition descriptions, symptoms, and typical treatment pathways from [`lib/data.ts`](lib/data.ts).
+- **Onboarding & Safety ([`components/Header.tsx`](components/Header.tsx), [`components/MedicalDisclaimer.tsx`](components/MedicalDisclaimer.tsx)):** Getting-started modal dialog and prominent research-only medical disclaimer.
 
-## 🔧 Setup Instructions
+---
 
-### 1. Clone the repository
+## Tech Stack
+
+- **Framework:** Next.js `15.3.1` (App Router, Turbopack) + React `19` + TypeScript `5`
+- **Styling & UI:** Tailwind CSS `4`, shadcn/ui (Radix UI Dialog, Tabs, Progress, Separator, Slot), `lucide-react`, `sonner`
+- **Backend API:** [`nathnael-desta/brain-tumor`](https://github.com/nathnael-desta/brain-tumor) (FastAPI + PyTorch ResNet18)
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+ (npm or pnpm)
+- Running instance of [`nathnael-desta/brain-tumor`](https://github.com/nathnael-desta/brain-tumor) at `http://localhost:8000` (see [`app/page.tsx`](app/page.tsx))
+
+### Installation & Local Development
 
 ```bash
-git clone https://github.com/your-username/mri-analyzer-frontend.git
-cd mri-analyzer-frontend
-```
+git clone https://github.com/nathnael-desta/brain-tumor-front.git
+cd brain-tumor-front
 
-### 2. Install dependencies
-
-```bash
+# Install dependencies (using npm or pnpm)
 npm install
-```
+# or: pnpm install
 
-### 3. Configure environment
-
-Create a .env.local file and set your API endpoint:
-
-```ini
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-### 4. Run the development server
-
-```bash
+# Start the Next.js development server (Turbopack)
 npm run dev
 ```
 
-App will run at: http://localhost:3000
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Test Prediction
+---
 
-- Upload a valid MRI scan (JPG/PNG).
-- Wait for the analysis result.
-- See prediction, confidence, and optional heatmap.
+## Project Structure
+
+```text
+brain-tumor-front/
+├── app/
+│   ├── globals.css
+│   ├── layout.tsx                   # Root layout & fonts (Geist / Geist Mono)
+│   └── page.tsx                     # Main dashboard & FastAPI /predict/{model_type} integration
+├── components/
+│   ├── AnalysisResults.tsx          # Prediction badge, confidence bar, feedback actions
+│   ├── DiseaseInfo.tsx              # Tabbed medical reference cards
+│   ├── Header.tsx                   # NeuroScopeAI header & Getting Started modal
+│   ├── ImageUploader.tsx            # Drag-and-drop MRI uploader
+│   ├── MedicalDisclaimer.tsx        # Research/educational disclaimer alert
+│   ├── ModelSelector.tsx            # 4-card diagnostic model picker
+│   ├── SelectedModelInfo.tsx        # Active model summary & class badges
+│   └── ui/                          # shadcn/ui primitives
+├── docs/
+│   └── assets/
+│       └── neuroscope-dashboard.png # Desktop UI screenshot
+├── lib/
+│   ├── data.ts                      # Model definitions & medical reference data
+│   └── utils.ts
+├── LICENSE                          # MIT License
+├── package.json
+└── README.md
+```
+
+---
+
+## Medical Disclaimer
+
+This application is for **educational and research purposes only**. Always consult qualified healthcare professionals for medical diagnosis and treatment decisions.
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
