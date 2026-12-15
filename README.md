@@ -29,6 +29,8 @@ flowchart LR
     Selector --> Info["DiseaseInfo Tabs<br/>(Description, Symptoms, Treatment)"]
 ```
 
+![Dual-Branch ResNet18 and Custom CNN Fusion Architecture](docs/assets/model-architecture.png)
+
 ---
 
 ## Key Features
