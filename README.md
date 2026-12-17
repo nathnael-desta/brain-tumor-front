@@ -2,7 +2,7 @@
 
 Next.js 15 + TypeScript web interface for uploading brain MRI scans and running multi-condition inference against the [`nathnael-desta/brain-tumor`](https://github.com/nathnael-desta/brain-tumor) FastAPI + PyTorch backend.
 
-![NeuroScopeAI Dashboard](docs/assets/neuroscope-dashboard.png)
+![NeuroScopeAI Live Inference Results](docs/assets/inference-results.png)
 
 ---
 
@@ -95,7 +95,9 @@ brain-tumor-front/
 │   └── ui/                          # shadcn/ui primitives
 ├── docs/
 │   └── assets/
-│       └── neuroscope-dashboard.png # Desktop UI screenshot
+│       ├── inference-results.png      # Live MRI inference screenshot
+│       ├── model-architecture.png     # Dual-branch CNN/ResNet18 diagram
+│       └── neuroscope-dashboard.png   # Desktop landing UI screenshot
 ├── lib/
 │   ├── data.ts                      # Model definitions & medical reference data
 │   └── utils.ts
