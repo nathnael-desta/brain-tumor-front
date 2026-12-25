@@ -52,8 +52,9 @@ export default function Home() {
       const blob = await fetch(uploadedImage).then((res) => res.blob());
       formData.append("file", blob, "image.jpg");
 
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
       const response = await fetch(
-        `http://localhost:8000/predict/${selectedModel}`,
+        `${apiUrl}/predict/${selectedModel}`,
         {
           method: "POST",
           body: formData,
@@ -86,13 +87,12 @@ export default function Home() {
   };
 
   const handleSendForTraining = () => {
-    console.log("Image sent for training:", {
+    console.log("Feedback logged locally:", {
       model: selectedModel,
-      image: uploadedImage,
       feedback,
       result: analysisResult,
     });
-    alert("Image sent successfully for future model training!");
+    alert("Feedback logged locally (backend persistence is planned).");
   };
 
   const currentModel = models[selectedModel];

@@ -1,6 +1,6 @@
-# NeuroScopeAI — Neurological MRI Classification Frontend
+# NeuroScopeAI — Neurological MRI & CT Classification Frontend
 
-Next.js 15 + TypeScript web interface for uploading brain MRI scans and running multi-condition inference against the [`nathnael-desta/brain-tumor`](https://github.com/nathnael-desta/brain-tumor) FastAPI + PyTorch backend.
+Next.js 15 + TypeScript web interface for uploading brain MRI and CT scans and running multi-condition inference against the [`nathnael-desta/brain-tumor`](https://github.com/nathnael-desta/brain-tumor) FastAPI + PyTorch backend.
 
 ![NeuroScopeAI Live Inference Results](docs/assets/inference-results.png)
 
@@ -12,7 +12,7 @@ Next.js 15 + TypeScript web interface for uploading brain MRI scans and running 
 | :--- | :--- | :--- |
 | `brain-tumor` | Neurological | `Glioma`, `Meningioma`, `Pituitary Tumor`, `No Tumor` |
 | `stroke` | Vascular | `Bleeding`, `Ischemia`, `Normal` |
-| `parkinson` | Movement Disorders | `Parkinson's`, `Normal` |
+| `parkinson` | Movement Disorders | `Normal`, `Parkinson's` |
 | `hemorrhagic` | Emergency | `Hemorrhagic`, `Normal` |
 
 ---
@@ -56,7 +56,7 @@ flowchart LR
 ### Prerequisites
 
 - Node.js 18+ (npm or pnpm)
-- Running instance of [`nathnael-desta/brain-tumor`](https://github.com/nathnael-desta/brain-tumor) at `http://localhost:8000` (see [`app/page.tsx`](app/page.tsx))
+- Running instance of [`nathnael-desta/brain-tumor`](https://github.com/nathnael-desta/brain-tumor) at `http://localhost:8000` by default (configurable via `NEXT_PUBLIC_API_URL`; see [`app/page.tsx`](app/page.tsx))
 
 ### Installation & Local Development
 
